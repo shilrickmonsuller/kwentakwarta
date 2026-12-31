@@ -2,7 +2,7 @@
 
 Invoices, bills, bank, stock and reports for every company you run.
 
-**Open it:** https://shilrickmonsuller.github.io/kwentaflow/
+**Open it:** https://shilrickmonsuller.github.io/kwentakwarta/
 
 - `index.html` is the app. It is built from `src/` with `python3 build.py`, so change `src/`, not `index.html`.
 - `src/engine.js` holds all the accounting. Run `node tests/engine.test.js` after changing it.

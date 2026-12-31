@@ -1,9 +1,9 @@
 # Setting up Kwentaflow
 
 ## 1. Turn on the website
-1. In the `kwentaflow` repo, open **Settings**, then **Pages**.
+1. In the `kwentakwarta` repo, open **Settings**, then **Pages**.
 2. Under **Branch**, choose **main** and **/ (root)**, then press **Save**.
-3. Wait 2 minutes and open https://shilrickmonsuller.github.io/kwentaflow/. The demo works right away.
+3. Wait 2 minutes and open https://shilrickmonsuller.github.io/kwentakwarta/. The demo works right away.
 
 ## 2. Make the Firebase project
 1. Open https://console.firebase.google.com and create a new project named **Kwentaflow**. Use a separate project so money records never mix with your other apps.
