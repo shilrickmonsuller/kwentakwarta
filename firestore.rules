@@ -4,7 +4,7 @@ service cloud.firestore {
 
     // Only this Google account can create companies for now.
     // Type your real Gmail on the line below, in the Firebase console only.
-    function isKwentaflowOwner() {
+    function isAppOwner() {
       return request.auth.token.email == 'your-gmail@gmail.com';
     }
     // When you are ready to let anyone sign up, change false to true.
@@ -45,7 +45,7 @@ service cloud.firestore {
 
       allow read: if signedIn() && me() in resource.data.memberUids;
 
-      allow create: if signedIn() && (isKwentaflowOwner() || openSignUp())
+      allow create: if signedIn() && (isAppOwner() || openSignUp())
         && request.resource.data.ownerUid == me()
         && request.resource.data.memberUids == [me()]
         && request.resource.data.members.keys().hasOnly([me()])

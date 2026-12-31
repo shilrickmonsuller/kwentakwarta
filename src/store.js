@@ -13,7 +13,7 @@ const codeError = (code) => Object.assign(new Error(code), { code });
 /* ---------- Demo ---------- */
 class DemoStore {
   constructor(onChange) {
-    this.kind = 'demo'; this.key = 'kwentaflow-demo-v1'; this.onChange = onChange;
+    this.kind = 'demo'; this.key = 'kwentakwarta-demo-v1'; this.onChange = onChange;
     this.user = { uid: 'demo', name: 'Demo user', email: '' };
     this.invites = []; this.sentInvites = []; this.ready = true; this.full = true;
     let saved = null;
@@ -76,14 +76,14 @@ class CloudStore {
   }
   pickActive() {
     if (this.companies.some((c) => c.id === this.active)) return;
-    const last = localStorage.getItem('kwentaflow-active'), next = this.companies.find((c) => c.id === last) || this.companies[0];
+    const last = localStorage.getItem('kwentakwarta-active'), next = this.companies.find((c) => c.id === last) || this.companies[0];
     this.open(next ? next.id : null);
   }
   open(id) {
     this.subStops.forEach((f) => f()); this.subStops = [];
     this.data = emptyData(); this.sentInvites = []; this.active = id; this.full = false;
     if (id) {
-      localStorage.setItem('kwentaflow-active', id);
+      localStorage.setItem('kwentakwarta-active', id);
       const got = new Set();
       KINDS.forEach((k) => this.subStops.push(this.company(id).collection(k).onSnapshot((s) => {
         this.data = { ...this.data, [k]: s.docs.map((d) => ({ ...d.data(), id: d.id })) };
@@ -153,7 +153,7 @@ class CloudStore {
     this.stopAll();
     await this.auth.signOut();
     try { await this.db.terminate(); await this.db.clearPersistence(); } catch (e) { /* another tab is open */ }
-    localStorage.removeItem('kwentaflow-active'); location.hash = ''; location.reload();
+    localStorage.removeItem('kwentakwarta-active'); location.hash = ''; location.reload();
   }
 }
 

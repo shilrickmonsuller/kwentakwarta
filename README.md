@@ -1,4 +1,4 @@
-# Kwentaflow
+# KwentaKwarta
 
 Invoices, bills, bank, stock and reports for every company you run.
 

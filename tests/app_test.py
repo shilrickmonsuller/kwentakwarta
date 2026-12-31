@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         cx.close()
     # Real login flow against the stand-in database and the real rules
     cx=b.new_context(viewport={'width':1280,'height':850},service_workers='block',accept_downloads=True); 
-    cx.route('**/config.js',lambda r:r.fulfill(body='window.KWENTAFLOW_CONFIG={firebase:{apiKey:"x",projectId:"y"}}',content_type='text/javascript'))
+    cx.route('**/config.js',lambda r:r.fulfill(body='window.KWENTAKWARTA_CONFIG={firebase:{apiKey:"x",projectId:"y"}}',content_type='text/javascript'))
     hooks=[]; cx.route('https://n8n.example.com/**',lambda r:(hooks.append(r.request.post_data),r.fulfill(body='ok')))
     p=cx.new_page(); watch(p)
     for f in ('window.__RULES='+json.dumps((R/'firestore.rules').read_text()),(R/'tests/rules-sim.js').read_text(),(R/'tests/fake-firebase.js').read_text()): p.add_init_script(f)

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kwentaflow</title>
+<title>KwentaKwarta</title>
 <meta name="description" content="Invoices, bills, bank, stock and reports for every company you run.">
 <meta name="theme-color" content="#351a3b">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kwentaflow">
+<meta property="og:title" content="KwentaKwarta">
 <meta property="og:description" content="Invoices, bills, bank, stock and reports for every company you run.">
 <meta property="og:url" content="https://shilrickmonsuller.github.io/kwentakwarta/">
 <meta property="og:image" content="https://shilrickmonsuller.github.io/kwentakwarta/og-image.png">
@@ -97,7 +97,7 @@ section>h2+.line,.between+.line{margin-top:12px}
 </style>
 </head>
 <body>
-<div id="app"><noscript>Kwentaflow needs JavaScript to run.</noscript></div>
+<div id="app"><noscript>KwentaKwarta needs JavaScript to run.</noscript></div>
 <script src="config.js"></script>
 <script>/* Small helpers: building the page, dates, money, spreadsheets. */
 
@@ -517,7 +517,7 @@ const codeError = (code) => Object.assign(new Error(code), { code });
 /* ---------- Demo ---------- */
 class DemoStore {
   constructor(onChange) {
-    this.kind = 'demo'; this.key = 'kwentaflow-demo-v1'; this.onChange = onChange;
+    this.kind = 'demo'; this.key = 'kwentakwarta-demo-v1'; this.onChange = onChange;
     this.user = { uid: 'demo', name: 'Demo user', email: '' };
     this.invites = []; this.sentInvites = []; this.ready = true; this.full = true;
     let saved = null;
@@ -580,14 +580,14 @@ class CloudStore {
   }
   pickActive() {
     if (this.companies.some((c) => c.id === this.active)) return;
-    const last = localStorage.getItem('kwentaflow-active'), next = this.companies.find((c) => c.id === last) || this.companies[0];
+    const last = localStorage.getItem('kwentakwarta-active'), next = this.companies.find((c) => c.id === last) || this.companies[0];
     this.open(next ? next.id : null);
   }
   open(id) {
     this.subStops.forEach((f) => f()); this.subStops = [];
     this.data = emptyData(); this.sentInvites = []; this.active = id; this.full = false;
     if (id) {
-      localStorage.setItem('kwentaflow-active', id);
+      localStorage.setItem('kwentakwarta-active', id);
       const got = new Set();
       KINDS.forEach((k) => this.subStops.push(this.company(id).collection(k).onSnapshot((s) => {
         this.data = { ...this.data, [k]: s.docs.map((d) => ({ ...d.data(), id: d.id })) };
@@ -657,7 +657,7 @@ class CloudStore {
     this.stopAll();
     await this.auth.signOut();
     try { await this.db.terminate(); await this.db.clearPersistence(); } catch (e) { /* another tab is open */ }
-    localStorage.removeItem('kwentaflow-active'); location.hash = ''; location.reload();
+    localStorage.removeItem('kwentakwarta-active'); location.hash = ''; location.reload();
   }
 }
 
@@ -1067,7 +1067,7 @@ function autosScreen() {
     await store.updateCompany(c.id, { hook: u, events: u && !c.hook ? EVENTS.map((e) => e[0]) : c.events || [] }); toast(u ? 'Saved. Send a test to check it.' : 'Disconnected.');
   });
   return [
-    head('Automations', 'Kwentaflow tells your n8n when something happens, and n8n does the rest', own && store.kind === 'cloud' && btn(c.hook ? 'Change n8n link' : 'Connect n8n', link, c.hook ? '' : 'go'), own && c.hook && store.kind === 'cloud' && btn('Send a test', async () => { if (await hook('test', { invoice: 'INV-0000', customer: 'Test customer', email: '', total: '100.00', left: '100.00', due: today(), link: '' }, true)) toast('Test sent. Look for it in your n8n executions.'); })),
+    head('Automations', 'KwentaKwarta tells your n8n when something happens, and n8n does the rest', own && store.kind === 'cloud' && btn(c.hook ? 'Change n8n link' : 'Connect n8n', link, c.hook ? '' : 'go'), own && c.hook && store.kind === 'cloud' && btn('Send a test', async () => { if (await hook('test', { invoice: 'INV-0000', customer: 'Test customer', email: '', total: '100.00', left: '100.00', due: today(), link: '' }, true)) toast('Test sent. Look for it in your n8n executions.'); })),
     store.kind === 'demo' && h('p', { class: 'warn' }, 'Automations work once you log in with Google.'), store.kind === 'cloud' && !c.hook && h('p', { class: 'warn' }, own ? 'Not connected yet.' : 'The owner has not connected n8n yet.'),
     h('div', { class: 'card pad' }, h('h2', {}, 'Tell n8n when'), EVENTS.map(([k, t, sub]) => h('label', { class: 'line' }, h('span', { class: 'grow' }, h('b', {}, t), h('span', { class: 'mute small-text block' }, 'For example: ' + sub.toLowerCase()), h('code', {}, k)), h('input', { type: 'checkbox', class: 'tick', checked: (c.events || []).includes(k), disabled: !own || !c.hook, onchange: (e) => run(store.updateCompany(c.id, { events: e.target.checked ? [...(c.events || []), k] : c.events.filter((x) => x !== k) })) })))),
     h('div', { class: 'card pad stack' }, h('h2', {}, 'What n8n receives'), h('p', {}, 'Simple fields you can use in the next nodes: event, company, currency, invoice, customer, email, date, due, total, left and link. Payments add paid. Low stock sends item, left and minimum.'), h('p', { class: 'mute' }, 'These go out while someone is using the app. Anyone in this company can see the webhook address, so invite only people you trust.'))
@@ -1077,13 +1077,13 @@ function autosScreen() {
 const inviteCards = () => store.invites.map((v) => h('div', { class: 'card pad between wrap' }, h('div', {}, h('b', {}, v.invitedBy + ' invited you to ' + v.cname), h('div', { class: 'mute' }, ROLES[v.role])), h('div', { class: 'row' }, btn('Decline', () => run(store.cancelInvite(v.id))), btn('Join', () => run(store.join(v).then(() => go('home'))), 'go'))));
 const openingForm = () => form('Opening balances', [{ key: 'bank', label: 'In the bank', type: 'money' }, { key: 'cash', label: 'Cash on hand', type: 'money' }, { key: 'loan', label: 'Loans you owe', type: 'money' }], {}, (v) => act('opening', { ...v, date: C().start }));
 function settingsScreen() {
-  const c = C(), own = isOwner(), b = B(), theme = localStorage.getItem('kwentaflow-theme') || 'auto', members = Object.entries(c.members || {}).filter(([id]) => c.memberUids.includes(id));
+  const c = C(), own = isOwner(), b = B(), theme = localStorage.getItem('kwentakwarta-theme') || 'auto', members = Object.entries(c.members || {}).filter(([id]) => c.memberUids.includes(id));
   const save = (patch) => store.updateCompany(c.id, patch).then(() => { toast('Saved.'); });
   const invite = () => form('Invite someone', [{ key: 'email', label: 'Their Google email', type: 'email' }, { key: 'role', label: 'What they can do', options: [['bookkeeper', 'Bookkeeper: record everything'], ['accountant', 'Accountant: look only']] }], {}, async (v) => {
     const email = v.email.trim().toLowerCase(); if (!/^[^\s/@]+@[^\s/@]+\.[^\s/@]+$/.test(email)) stop('Check the email address.');
     if (members.some(([, m]) => m.email === email)) stop('That person is already on the team.');
     await store.invite(email, v.role);
-    return () => { const el = dialog('Invite ready', h('p', {}, 'Kwentaflow does not send emails itself. Send ' + email + ' the link ' + location.origin + location.pathname + ' and ask them to log in with that Google account. The invite will be waiting.'), [btn('Done', () => el.close(), 'go')]); };
+    return () => { const el = dialog('Invite ready', h('p', {}, 'KwentaKwarta does not send emails itself. Send ' + email + ' the link ' + location.origin + location.pathname + ' and ask them to log in with that Google account. The invite will be waiting.'), [btn('Done', () => el.close(), 'go')]); };
   }, 'Invite');
   const details = () => form('Business details', [{ key: 'name', label: 'Business name', max: 80 }, { key: 'address', label: 'Address on invoices', type: 'textarea' }, { key: 'payInfo', label: 'How customers pay you', type: 'textarea', hint: 'Shown on every invoice, such as your bank name and account' }, !b.entries.length && { key: 'currency', label: 'Currency', options: CURRENCIES }], c, (v) => { if (!v.name.trim()) stop('Add the business name.'); return save({ name: v.name.trim(), address: v.address.trim(), payInfo: v.payInfo.trim(), ...(v.currency ? { currency: v.currency } : {}) }); });
   const taxForm = () => form('Tax', [{ key: 'taxName', label: 'Name of the tax', max: 30, ph: 'VAT, GST or Sales tax' }, { key: 'taxRate', label: 'Rate in percent', type: 'qty', hint: 'New invoices use this. Old ones keep their own rate.' }], { ...c, taxRate: String(c.taxRate) }, (v) => { const r = Number(v.taxRate) || 0; if (r < 0 || r > 100) stop('The rate must be from 0 to 100.'); return save({ taxName: v.taxName.trim() || 'Tax', taxRate: r }); });
@@ -1091,7 +1091,7 @@ function settingsScreen() {
   const catForm = () => form('Add category', [{ key: 'name', label: 'Name', max: 40, ph: 'Delivery' }, { key: 'type', label: 'Type', options: [['X', 'Expense'], ['R', 'Income']] }], {}, (v) => { const n = v.name.trim(); if (!n) stop('Add a name.'); if (Object.values(b.chart).some((x) => x[0].toLowerCase() === n.toLowerCase())) stop('You already have that category.'); return save({ cats: [...(c.cats || []), { id: 'x' + uid().slice(0, 8), name: n, type: v.type }] }); });
   const hasOpening = b.entries.some((e) => e.type === 'opening' && !b.undone.has(e.id));
   const line = (t, sub, action) => h('div', { class: 'line' }, h('div', { class: 'grow break' }, h('b', {}, t), h('div', { class: 'mute small-text pre' }, sub)), action);
-  const leave = () => { sessionStorage.removeItem('kwentaflow-demo'); run(store.signOut()); };
+  const leave = () => { sessionStorage.removeItem('kwentakwarta-demo'); run(store.signOut()); };
   return [
     head('Settings', c.name, btn('New company', () => { ui.w = {}; go('new'); })),
     h('div', { class: 'cols' },
@@ -1110,7 +1110,7 @@ function settingsScreen() {
           members.map(([id, m]) => h('div', { class: 'line' }, h('div', { class: 'grow break' }, h('b', {}, m.name), h('div', { class: 'mute small-text' }, m.email || ROLES[m.role])), id === c.ownerUid ? chip('Owner', 'gold') : own ? h('div', { class: 'row' }, btn(m.role === 'accountant' ? 'View only' : 'Can record', () => ask('Change what ' + m.name + ' can do?', m.role === 'accountant' ? 'They will be able to record invoices, bills and payments.' : 'They will only be able to look.', 'Change', () => store.setRole(id, m.role === 'accountant' ? 'bookkeeper' : 'accountant')), 'small'), btn('Remove', () => ask('Remove ' + m.name + '?', 'They will no longer be able to open ' + c.name + '. What they recorded stays.', 'Remove', () => store.removeMember(id)), 'small')) : id === store.user.uid ? btn('Leave', () => ask('Leave ' + c.name + '?', 'You will need a new invite to come back.', 'Leave', () => store.removeMember(id)), 'small') : chip(ROLES[m.role].split(',')[0], 'grey'))),
           store.sentInvites.map((v) => h('div', { class: 'line' }, h('div', { class: 'grow break' }, v.email, h('div', { class: 'mute small-text' }, 'Invited, not joined yet')), btn('Cancel', () => run(store.cancelInvite(v.id)), 'small'))),
           store.kind === 'demo' && h('p', { class: 'mute small-text gap-top' }, 'Inviting people works once you log in with Google.')),
-        h('section', { class: 'card pad stack' }, h('h2', {}, 'Look'), h('div', { class: 'row' }, [['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']].map(([k, n]) => btn(n, () => { localStorage.setItem('kwentaflow-theme', k); setTheme(); render(); }, k === theme ? 'go' : '', { 'aria-pressed': String(k === theme) })))),
+        h('section', { class: 'card pad stack' }, h('h2', {}, 'Look'), h('div', { class: 'row' }, [['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']].map(([k, n]) => btn(n, () => { localStorage.setItem('kwentakwarta-theme', k); setTheme(); render(); }, k === theme ? 'go' : '', { 'aria-pressed': String(k === theme) })))),
         installCard(),
         h('section', { class: 'card pad stack' }, h('h2', {}, store.kind === 'demo' ? 'Demo' : 'Your login'), h('div', { class: 'break' }, store.kind === 'demo' ? 'Sample books, saved only in this browser.' : store.user.email), h('div', { class: 'row' }, store.kind === 'demo' && btn('Start the demo again', () => ask('Start the demo again?', 'Your changes in the demo will be replaced with the sample books.', 'Start again', () => { store.reset(); go('home'); })), btn(store.kind === 'demo' ? 'Leave the demo' : 'Log out', leave), h('a', { class: 'btn', href: 'privacy.html' }, 'Privacy')))))
   ];
@@ -1122,7 +1122,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); inst
 function installCard() {
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return null;
   const ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  return h('section', { class: 'card pad stack' }, h('h2', {}, 'Put Kwentaflow on your home screen'),
+  return h('section', { class: 'card pad stack' }, h('h2', {}, 'Put KwentaKwarta on your home screen'),
     installEvent ? btn('Install', async () => { installEvent.prompt(); await installEvent.userChoice; installEvent = null; render(); }, 'go') : h('p', {}, ios ? 'In Safari, tap Share, then Add to Home Screen.' : 'In Chrome or Edge, open the browser menu and choose Install app or Add to Home screen.'));
 }
 
@@ -1130,7 +1130,7 @@ function installCard() {
 function loginScreen(cloud) {
   const inApp = /FBAN|FBAV|Messenger|Instagram|Line\//.test(navigator.userAgent);
   const signIn = async () => { ui.busy = true; render(); try { await store.signIn(); } catch (e) { showError(e); } ui.busy = false; render(); };
-  return h('div', { class: 'login' }, h('div', { class: 'login-brand' }, h('div', { class: 'brand' }, logo(44), h('span', {}, 'Kwentaflow')), h('h1', {}, 'Know where your business money goes'), h('p', {}, 'Invoices, bills, bank, stock and reports for every company you run.')),
+  return h('div', { class: 'login' }, h('div', { class: 'login-brand' }, h('div', { class: 'brand' }, logo(44), h('span', {}, 'KwentaKwarta')), h('h1', {}, 'Know where your business money goes'), h('p', {}, 'Invoices, bills, bank, stock and reports for every company you run.')),
     h('main', { class: 'login-main' }, h('div', { class: 'stack' }, h('h2', {}, 'Log in'),
       cloud ? [inApp && h('p', { class: 'warn' }, 'Google login does not work inside Messenger, Facebook or Instagram. Open this page in Chrome or Safari from the menu at the top.'), btn(ui.busy ? 'Opening Google...' : 'Continue with Google', signIn, 'go', { disabled: ui.busy })] : h('p', { class: 'warn' }, 'Login is not set up yet. The owner needs to add the Firebase details to config.js. You can use the demo now.'),
       btn('Try the demo', () => { location.hash = 'home'; startDemo(); }), h('p', { class: 'mute small-text' }, 'The demo uses sample books and saves only in this browser.'), h('a', { href: 'privacy.html' }, 'Privacy'))));
@@ -1150,7 +1150,7 @@ function companyScreen(first) {
       const o = { ...w }; ui.w = {};
       if (toCents(o.bank) || toCents(o.cash) || toCents(o.loan)) { try { await act('opening', { bank: o.bank, cash: o.cash, loan: o.loan, date: o.start }); } catch (x) { toast('The company is ready, but the opening balances were not saved. Add them in Settings.'); } }
       ui.busy = false; go('home'); return;
-    } catch (x) { toast(String(x.code).includes('permission-denied') ? 'New companies are by invitation for now. Ask the person who runs Kwentaflow to invite you.' : explain(x)); }
+    } catch (x) { toast(String(x.code).includes('permission-denied') ? 'New companies are by invitation for now. Ask the person who runs KwentaKwarta to invite you.' : explain(x)); }
     ui.busy = false; render();
   };
   return [h('h1', {}, first ? 'Set up your first company' : 'New company'), first && inviteCards(),
@@ -1164,24 +1164,24 @@ function companyScreen(first) {
 const PAGES = { home: homeScreen, invoices: invoicesScreen, bills: billsScreen, bank: bankScreen, items: itemsScreen, reports: reportsScreen, ledger: ledgerScreen, autos: autosScreen, settings: settingsScreen, more: moreScreen, new: () => companyScreen(false) };
 const route = () => { const [a, b] = location.hash.slice(1).split('/'); return [PAGES[a] ? a : 'home', b && decodeURIComponent(b)]; };
 const go = (to) => { ui.q = ''; ui.limit = 100; if (location.hash === '#' + to) render(); else location.hash = to; };
-function setTheme() { const t = localStorage.getItem('kwentaflow-theme') || 'auto'; document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; }
+function setTheme() { const t = localStorage.getItem('kwentakwarta-theme') || 'auto'; document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; }
 function frame() {
   const [page, id] = route(), full = store.full;
   const link = (k, name) => { const on = k === page || (k === 'more' && !['home', 'invoices', 'bills', 'bank'].includes(page)); return h('a', { href: '#' + k, class: 'nav' + (on ? ' on' : ''), 'aria-current': on ? 'page' : null }, icon(k), h('span', {}, name)); };
   const picker = () => h('select', { class: 'picker', 'aria-label': 'Company', value: store.active, onchange: (e) => { ui.pick = {}; store.open(e.target.value); go('home'); } }, store.companies.map((c) => h('option', { value: c.id }, c.name)));
   return h('div', { class: 'shell' },
-    h('div', { class: 'side' }, h('div', { class: 'brand' }, logo(30), h('span', {}, 'Kwentaflow')), picker(), h('nav', { 'aria-label': 'Main', class: 'menu' }, NAV.map(([k, n]) => link(k, n)))),
+    h('div', { class: 'side' }, h('div', { class: 'brand' }, logo(30), h('span', {}, 'KwentaKwarta')), picker(), h('nav', { 'aria-label': 'Main', class: 'menu' }, NAV.map(([k, n]) => link(k, n)))),
     h('div', { class: 'top' }, h('div', { class: 'brand' }, logo(28)), picker()),
     h('main', { class: 'main' }, store.kind === 'demo' && h('div', { class: 'demo-note' }, 'Demo with sample books. Changes stay in this browser.'), !navigator.onLine && store.kind === 'cloud' && h('div', { class: 'demo-note' }, 'You are offline. You can look, but saving needs internet.'), store.invites.length > 0 && inviteCards(),
       C().closing ? h('p', { class: 'warn' }, 'This company is being deleted.', isOwner() && btn('Finish deleting', () => run(store.deleteCompany(C().id)), 'small')) : full ? PAGES[page](id) : h('p', { class: 'mute', role: 'status' }, 'Opening the books...')),
     h('nav', { class: 'bottom', 'aria-label': 'Main' }, link('home', 'Home'), link('invoices', 'Invoices'), link('bills', 'Bills'), link('bank', 'Bank'), link('more', 'More')));
 }
-const loading = () => h('div', { class: 'loading', role: 'status' }, logo(48), 'Opening Kwentaflow...');
+const loading = () => h('div', { class: 'loading', role: 'status' }, logo(48), 'Opening KwentaKwarta...');
 function sharedScreen() {
   const v = ui.view;
   if (!v || v.state === 'loading') return loading();
   if (v.state !== 'ok') return h('main', { class: 'welcome stack' }, h('h1', {}, v.state === 'none' ? 'This invoice link does not work' : 'The invoice could not be opened'), h('p', {}, v.state === 'none' ? 'Please ask the business that sent it for a new link.' : 'Check your internet, then open the link again.'));
-  return h('main', { class: 'welcome doc stack' }, paper(v.doc.co, v.doc.inv, v.doc.left, v.doc.voided), h('div', { class: 'noprint' }, btn('Print or save as PDF', () => print())), h('p', { class: 'mute small-text noprint' }, 'Made with Kwentaflow'));
+  return h('main', { class: 'welcome doc stack' }, paper(v.doc.co, v.doc.inv, v.doc.left, v.doc.voided), h('div', { class: 'noprint' }, btn('Print or save as PDF', () => print())), h('p', { class: 'mute small-text noprint' }, 'Made with KwentaKwarta'));
 }
 const isView = () => location.hash.startsWith('#view/');
 async function openShared() {
@@ -1196,9 +1196,9 @@ function render() {
   const active = document.activeElement, key = active?.dataset?.key, text = key && /^(search|text)$/.test(active.type), pos = text ? [active.selectionStart, active.selectionEnd] : null, y = scrollY;
   let view;
   if (isView()) view = sharedScreen();
-  else if (!store || (store.kind === 'cloud' && store.ready && !store.user)) view = loginScreen(!!window.KWENTAFLOW_CLOUD);
+  else if (!store || (store.kind === 'cloud' && store.ready && !store.user)) view = loginScreen(!!window.KWENTAKWARTA_CLOUD);
   else if (!store.ready || (store.kind === 'cloud' && !store.loaded)) view = loading();
-  else if (!C()) view = h('main', { class: 'welcome stack' }, h('div', { class: 'brand dark' }, logo(36), h('span', {}, 'Kwentaflow')), companyScreen(true), btn(store.kind === 'demo' ? 'Leave the demo' : 'Log out', () => { sessionStorage.removeItem('kwentaflow-demo'); run(store.signOut()); }));
+  else if (!C()) view = h('main', { class: 'welcome stack' }, h('div', { class: 'brand dark' }, logo(36), h('span', {}, 'KwentaKwarta')), companyScreen(true), btn(store.kind === 'demo' ? 'Leave the demo' : 'Log out', () => { sessionStorage.removeItem('kwentakwarta-demo'); run(store.signOut()); }));
   else view = frame();
   app.replaceChildren(view);
   if (key) { const el = app.querySelector('[data-key="' + key + '"]'); if (el) { el.focus({ preventScroll: true }); if (pos) try { el.setSelectionRange(...pos); } catch (e) { /* not a text box */ } } }
@@ -1207,7 +1207,7 @@ function render() {
 }
 let queued = false;
 const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
-function startDemo() { sessionStorage.setItem('kwentaflow-demo', '1'); store?.stopAll?.(); store = new DemoStore(later); render(); }
+function startDemo() { sessionStorage.setItem('kwentakwarta-demo', '1'); store?.stopAll?.(); store = new DemoStore(later); render(); }
 
 /* ---------- Start ---------- */
 const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -1216,10 +1216,10 @@ async function start() {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setTheme);
   addEventListener('hashchange', () => { ui.q = ''; if (isView()) openShared(); else render(); });
   addEventListener('online', later); addEventListener('offline', later);
-  const cfg = window.KWENTAFLOW_CONFIG?.firebase;
-  window.KWENTAFLOW_CLOUD = !!(cfg && cfg.apiKey && cfg.projectId);
-  if (sessionStorage.getItem('kwentaflow-demo') || (isView() && !window.KWENTAFLOW_CLOUD)) startDemo();
-  else if (window.KWENTAFLOW_CLOUD) {
+  const cfg = window.KWENTAKWARTA_CONFIG?.firebase;
+  window.KWENTAKWARTA_CLOUD = !!(cfg && cfg.apiKey && cfg.projectId);
+  if (sessionStorage.getItem('kwentakwarta-demo') || (isView() && !window.KWENTAKWARTA_CLOUD)) startDemo();
+  else if (window.KWENTAKWARTA_CLOUD) {
     app.replaceChildren(loading());
     try {
       if (!window.firebase) for (const f of ['app', 'auth', 'firestore']) await loadScript('vendor/firebase-' + f + '-compat.js');
@@ -1227,7 +1227,7 @@ async function start() {
       try { await firebase.firestore().enablePersistence({ synchronizeTabs: true }); } catch (e) { /* works without offline copies */ }
       store = new CloudStore(firebase, later, showError);
       render();
-    } catch (e) { console.error(e); window.KWENTAFLOW_CLOUD = false; render(); toast('Login could not start. Check config.js and your internet connection, then reload.'); }
+    } catch (e) { console.error(e); window.KWENTAKWARTA_CLOUD = false; render(); toast('Login could not start. Check config.js and your internet connection, then reload.'); }
   } else render();
   if (isView()) openShared();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
