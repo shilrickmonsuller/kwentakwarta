@@ -1,0 +1,159 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Only this Google account can create companies for now.
+    // Type your real Gmail on the line below, in the Firebase console only.
+    function isKwentaflowOwner() {
+      return request.auth.token.email == 'your-gmail@gmail.com';
+    }
+    // When you are ready to let anyone sign up, change false to true.
+    function openSignUp() {
+      return false;
+    }
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function me() {
+      return request.auth.uid;
+    }
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    function company(cid) {
+      return get(/databases/$(database)/documents/companies/$(cid)).data;
+    }
+    function isMember(cid) {
+      return signedIn() && me() in company(cid).memberUids;
+    }
+    // Owners and bookkeepers can record. Accountants can only look.
+    function canRecord(cid) {
+      return isMember(cid) && company(cid).members[me()].role in ['owner', 'bookkeeper'];
+    }
+    function isClosing(cid) {
+      return signedIn() && me() == company(cid).ownerUid && company(cid).closing == true;
+    }
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    match /companies/{cid} {
+      function peopleChanged() {
+        return request.resource.data.members.diff(resource.data.members).affectedKeys();
+      }
+
+      allow read: if signedIn() && me() in resource.data.memberUids;
+
+      allow create: if signedIn() && (isKwentaflowOwner() || openSignUp())
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.memberUids == [me()]
+        && request.resource.data.members.keys().hasOnly([me()])
+        && request.resource.data.members[me()].role == 'owner'
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80;
+
+      // The owner can change settings, roles and remove people, but cannot add anyone without an invite.
+      allow update: if signedIn() && me() == resource.data.ownerUid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && me() in request.resource.data.memberUids
+        && request.resource.data.members[me()].role == 'owner'
+        && resource.data.memberUids.hasAll(request.resource.data.memberUids)
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80;
+
+      // An invited person can add only themselves, with the role in the invite.
+      allow update: if signedIn()
+        && !(me() in resource.data.memberUids)
+        && exists(/databases/$(database)/documents/invites/$(cid + '_' + myEmail()))
+        && changed().hasOnly(['memberUids', 'members'])
+        && request.resource.data.memberUids == resource.data.memberUids.concat([me()])
+        && peopleChanged().hasOnly([me()])
+        && request.resource.data.members[me()].role in ['bookkeeper', 'accountant']
+        && request.resource.data.members[me()].role == get(/databases/$(database)/documents/invites/$(cid + '_' + myEmail())).data.role;
+
+      // A person can leave.
+      allow update: if signedIn() && me() in resource.data.memberUids && me() != resource.data.ownerUid
+        && changed().hasOnly(['memberUids', 'members'])
+        && request.resource.data.memberUids == resource.data.memberUids.removeAll([me()])
+        && peopleChanged().hasOnly([me()])
+        && !(me() in request.resource.data.members);
+
+      allow delete: if signedIn() && me() == resource.data.ownerUid;
+
+      // Ledger entries: debits must equal credits, and nobody can edit or delete one.
+      function at(arr, i) {
+        return arr.size() > i ? arr[i] : 0;
+      }
+      function goodLine(e, i) {
+        return e.a.size() <= i || (e.a[i] is string && e.d[i] is int && e.c[i] is int && e.d[i] >= 0 && e.c[i] >= 0);
+      }
+      function goodEntry(e) {
+        return e.keys().hasOnly(['date', 'memo', 'type', 'ref', 'rev', 'm', 'a', 'd', 'c', 'by', 'byName', 'at'])
+          && e.a is list && e.d is list && e.c is list
+          && e.a.size() >= 2 && e.a.size() <= 6 && e.d.size() == e.a.size() && e.c.size() == e.a.size()
+          && goodLine(e, 0) && goodLine(e, 1) && goodLine(e, 2) && goodLine(e, 3) && goodLine(e, 4) && goodLine(e, 5)
+          && at(e.d, 0) + at(e.d, 1) + at(e.d, 2) + at(e.d, 3) + at(e.d, 4) + at(e.d, 5)
+            == at(e.c, 0) + at(e.c, 1) + at(e.c, 2) + at(e.c, 3) + at(e.c, 4) + at(e.c, 5)
+          && e.date is string && e.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && e.date > company(cid).lock
+          && e.memo is string && e.memo.size() <= 200
+          && e.m is list && e.m.size() <= 30
+          && e.by == me();
+      }
+      match /entries/{id} {
+        allow read: if isMember(cid);
+        allow create: if canRecord(cid) && goodEntry(request.resource.data)
+          && (request.resource.data.rev == '' || id == 'rev-' + request.resource.data.rev);
+        allow delete: if isClosing(cid);
+      }
+
+      // An invoice or bill is saved together with its ledger entry, and its figures can't change afterwards.
+      match /invoices/{id} {
+        allow read: if isMember(cid);
+        allow create: if canRecord(cid) && request.resource.data.by == me()
+          && request.resource.data.total is int && request.resource.data.total > 0
+          && existsAfter(/databases/$(database)/documents/companies/$(cid)/entries/$(id));
+        allow update: if canRecord(cid) && changed().hasOnly(['share']);
+        allow delete: if isClosing(cid);
+      }
+      match /bills/{id} {
+        allow read: if isMember(cid);
+        allow create: if canRecord(cid) && request.resource.data.by == me()
+          && request.resource.data.total is int && request.resource.data.total > 0
+          && existsAfter(/databases/$(database)/documents/companies/$(cid)/entries/$(id));
+        allow delete: if isClosing(cid);
+      }
+
+      match /items/{id} {
+        allow read: if isMember(cid);
+        allow create, update: if canRecord(cid) && request.resource.data.name is string && request.resource.data.name.size() <= 120;
+        allow delete: if isClosing(cid);
+      }
+
+      // A bank line can be matched once. It must be unmatched before it can be matched again or removed.
+      match /bank/{id} {
+        allow read: if isMember(cid);
+        allow create: if canRecord(cid) && request.resource.data.amt is int && request.resource.data.entry == '';
+        allow update: if canRecord(cid) && changed().hasOnly(['entry'])
+          && (resource.data.entry == '' || request.resource.data.entry == '');
+        allow delete: if (canRecord(cid) && resource.data.entry == '') || isClosing(cid);
+      }
+    }
+
+    match /invites/{id} {
+      allow read, delete: if signedIn()
+        && (resource.data.email == myEmail() || resource.data.ownerUid == me());
+      allow create, update: if signedIn()
+        && request.resource.data.ownerUid == me()
+        && company(request.resource.data.cid).ownerUid == me()
+        && request.resource.data.role in ['bookkeeper', 'accountant']
+        && id == request.resource.data.cid + '_' + request.resource.data.email;
+    }
+
+    // An invoice page you chose to share. Anyone with its long private link can open it, but nobody can list them.
+    match /shared/{id} {
+      allow get: if true;
+      allow create: if canRecord(request.resource.data.cid);
+      allow update: if canRecord(resource.data.cid) && request.resource.data.cid == resource.data.cid;
+      allow delete: if canRecord(resource.data.cid);
+    }
+  }
+}
